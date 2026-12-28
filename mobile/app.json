@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Receipt Budget",
+    "slug": "receipt-budget",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f1ebdd",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.portfolioapps.receiptbudget"
+    },
+    "android": {
+      "package": "com.portfolioapps.receiptbudget",
+      "adaptiveIcon": {
+        "backgroundColor": "#f1ebdd",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "To read a receipt from your photos.",
+          "cameraPermission": "To take a photo of a receipt.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-sqlite",
+      [
+        "rn-mlkit-ocr",
+        {
+          "ocrModels": [
+            "latin"
+          ],
+          "ocrUseBundled": true
+        }
+      ]
+    ]
+  }
+}
