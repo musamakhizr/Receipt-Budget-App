@@ -1,5 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { migrate } from '../kit/data/database';
+import { EXAMPLES } from './examples';
+
 export const DATABASE_NAME = 'receipt-budget.db';
 
 /**
@@ -38,14 +41,26 @@ const MIGRATIONS = [
      ('Al Noor Mart', 13400, 'groceries', date('now', 'localtime', '-9 days')),
      ('City Petrol Pump', 4800, 'transport', date('now', 'localtime', '-5 days')),
      ('Sana Pharmacy', 1650, 'health', date('now', 'localtime', '-2 days'));`,
+
+  // Version 2 keeps the lines of a receipt.
+  `CREATE TABLE receipt_items (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     receipt_id INTEGER NOT NULL REFERENCES receipts (id) ON DELETE CASCADE,
+     name TEXT NOT NULL,
+     amount INTEGER NOT NULL CHECK (amount > 0)
+   );
+   CREATE INDEX items_of_receipt ON receipt_items (receipt_id);
+
+   -- One row while the app may hold invented examples: only after a new installation.
+   CREATE TABLE examples (id INTEGER PRIMARY KEY CHECK (id = 1));`,
 ];
 
+/** What the person has written, parents before children. For backup, restore and delete. */
+export const TABLES = ['receipts', 'receipt_items', 'limits', 'examples'];
+
 export async function prepareDatabase(db: SQLiteDatabase): Promise<void> {
-  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
-  for (let version = row?.user_version ?? 0; version < MIGRATIONS.length; version++) {
-    await db.withTransactionAsync(async () => {
-      await db.execAsync(MIGRATIONS[version]!);
-      await db.execAsync(`PRAGMA user_version = ${version + 1}`);
-    });
-  }
+  const before = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  await migrate(db, MIGRATIONS);
+  // Only a new installation gets examples. Whoever used version 1 keeps exactly what they had.
+  if (!before?.user_version) await db.withTransactionAsync(() => db.execAsync(EXAMPLES));
 }

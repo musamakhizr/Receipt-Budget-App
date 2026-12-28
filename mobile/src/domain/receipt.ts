@@ -42,16 +42,16 @@ export function buildLines(words: Word[]): string[] {
 }
 
 /** The best line for the total comes first. */
-const TOTAL_LINES = [
+export const TOTAL_LINES = [
   /\b(grand|net|final|bill)\s*total\b|\btotal\s*(payable|due|bill|amount)\b|\b(net|amount)\s*(payable|due)\b|\bpayable\b/i,
   /\btotal\b/i,
   /\bamount\b/i,
 ];
 /** Lines with the word total that are not the sum to pay. */
-const NO_TOTAL = /\bsub\s*-?\s*total\b|\btotal\s*(items?|qty|quantity|pcs|pieces|discount|savings?|saved|tax|gst|points)\b|\bdiscount\b|\bsav(ed|ings?)\b/i;
+export const NO_TOTAL = /\bsub\s*-?\s*total\b|\btotal\s*(items?|qty|quantity|pcs|pieces|discount|savings?|saved|tax|gst|points)\b|\bdiscount\b|\bsav(ed|ings?)\b/i;
 /** Lines whose numbers are never money. */
-const NO_MONEY = /\b(tel|ph|phone|mobile|cell|ntn|strn|invoice|inv|receipt\s*(no|#)|bill\s*(no|#)|date|time|pos|cashier|counter|table|order|uan|cnic|fbr)\b/i;
-const PAID_LINES = /\b(cash|change|tendered|received|card|balance)\b/i;
+export const NO_MONEY = /\b(tel|ph|phone|mobile|cell|ntn|strn|invoice|inv|receipt\s*(no|#)|bill\s*(no|#)|date|time|pos|cashier|counter|table|order|uan|cnic|fbr)\b/i;
+export const PAID_LINES = /\b(cash|change|tendered|received|card|balance)\b/i;
 
 export function readReceipt(lines: string[], today: Day): ReceiptData {
   const day = findDay(lines, today);
@@ -85,13 +85,18 @@ function amountAlone(line: string | undefined): number | undefined {
   return line && !/[a-z]{3,}/i.test(line) ? readAmounts(line).at(-1) : undefined;
 }
 
-/** All amounts in a line, in whole rupees. Percent and long numbers such as phone numbers are left out. */
-export function readAmounts(line: string): number[] {
-  const repaired = line
+/** Mends what a text reader often gets wrong inside a number. */
+export function repairNumbers(line: string): string {
+  return line
     .replace(/(?<=\d[,.]?)[oO](?=[\doO.,]|\b)/g, '0') // 1,25O.00
     .replace(/(?<=[\d,.])[lI](?=\d)/g, '1')
     .replace(/(\d),\s+(\d{3})(?!\d)/g, '$1,$2') // 1, 250
     .replace(/(\d)\s*\.\s+(\d{2})(?!\d)/g, '$1.$2'); // 250. 00
+}
+
+/** All amounts in a line, in whole rupees. Percent and long numbers such as phone numbers are left out. */
+export function readAmounts(line: string): number[] {
+  const repaired = repairNumbers(line);
   const amounts: number[] = [];
   for (const [text] of repaired.matchAll(/\d[\d,]*(?:\.\d{1,2})?(?!\d|\s*%)/g)) {
     const digits = text.replace(/,/g, '');
@@ -106,7 +111,7 @@ const YEAR_FIRST = /\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/;
 const DAY_FIRST = /\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2}|\d{2})\b/;
 const WITH_NAME = /\b(\d{1,2})[-\s]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[-,\s]*(20\d{2}|\d{2})\b/i;
 
-const hasDate = (line: string) => YEAR_FIRST.test(line) || DAY_FIRST.test(line) || WITH_NAME.test(line);
+export const hasDate = (line: string) => YEAR_FIRST.test(line) || DAY_FIRST.test(line) || WITH_NAME.test(line);
 
 /** The first real date that is not in the future. A receipt can be old, but not from another decade. */
 function findDay(lines: string[], today: Day): Day | null {
@@ -131,7 +136,7 @@ function toDate(year: string, month: number, date: number): Day | null {
   return month >= 1 && month <= 12 && date >= 1 && addDays(day, 0) === day ? day : null;
 }
 
-const NO_SHOP = /\b(receipt|invoice|welcome|customer|copy|original|duplicate|tax|bill|cash memo|road|street|block|phase|floor|plot|near|opposite)\b/i;
+export const NO_SHOP = /\b(receipt|invoice|welcome|customer|copy|original|duplicate|tax|bill|cash memo|road|street|block|phase|floor|plot|near|opposite)\b/i;
 
 /** The first line at the top that reads like a name. */
 function findShop(lines: string[]): string {

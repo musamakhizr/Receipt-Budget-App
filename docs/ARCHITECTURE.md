@@ -6,13 +6,15 @@ One app on one phone. There is no server.
 
 ```
 mobile/
-  App.tsx            fonts, database and first screen
+  src/app/           the pages and tabs (Expo Router), one short file for each address
+  src/brand.ts       name and colours of the app
+  src/store.ts       the data for all screens, and one queue for changes
   src/domain/        reading a receipt, categories and the forecast: plain functions with tests
   src/data/          reads and writes the database
   src/ocr/           reads the words of a photo: one version for phones, one for browsers
   scripts/           copies the files of the browser reader after an install
   src/features/      the screens and their parts
-  src/ui/            buttons, fields and cards in the look of the app
+  src/kit/           colours, motion and components, the same in all my apps
 ```
 
 The parts depend on each other in one direction:
@@ -41,17 +43,33 @@ Tesseract normally loads its files from a public server. `scripts/copy-ocr-files
 
 Reading a photo is a guess. So it fills in a form and never saves by itself.
 
+### The lines are a help, the total is the truth
+
+The lines of a receipt are kept so that a person can find things again. Budgets and forecasts use only the total, because a line can be missing or read wrongly. The page shows the difference and does not hide it.
+
+### “Start” deletes examples, never a receipt
+
+The database remembers whether it was new. Someone who comes from version 1 sees the welcome pages too, and keeps everything.
+
 ### A forecast that can be explained
 
 An average day is easy to understand and to check. A cleverer model would need years of data to be better.
 
 ### SQLite on the phone, and a queue for writes
 
-The database enforces its own limits with CHECK, UNIQUE and foreign keys, so wrong data cannot get in. `useWriteQueue` runs one write after another and keeps a failure for the screen to show.
+The database enforces its own limits with CHECK, UNIQUE and foreign keys, so wrong data cannot get in. The store runs one change after another. If one fails, a message says so and the screen shows what is really saved.
 
-### The look is part of the app
+### One kit for all screens
 
-The files in `src/ui` are small and belong to this app alone. A shared library would tie projects together that have nothing else in common.
+`src/kit` has the colours, motion, buttons, sheets, charts, the welcome pages and the settings. It is developed in a project of its own and copied into the app, so this repository works alone. Nothing in the kit knows this app: colours come from `src/brand.ts`. Every pair of text and background colour is tested for a contrast of 4.5 to 1, in the light and the dark theme.
+
+### Motion explains, it does not decorate
+
+A sheet follows the finger, a new row fades in, a bar grows to its value. Movement runs on the UI thread with Reanimated and takes about a quarter of a second. When the phone asks for less motion, there is less motion.
+
+### A backup is a plain file
+
+The settings can save all tables as one JSON file and bring them back. The file names the app and the version of the database. A file of another app or of a newer version is refused before anything is changed, and restoring is one transaction: everything or nothing.
 
 ## Changing the database
 

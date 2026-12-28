@@ -43,6 +43,11 @@ export function formatDay(day: Day): string {
   return `${date} ${MONTHS[month! - 1]!.slice(0, 3)} ${year}`;
 }
 
+/** The same without the year, as long as it is the year of today. */
+export function formatShortDay(day: Day, today: Day): string {
+  return day.slice(0, 4) === today.slice(0, 4) ? formatDay(day).slice(0, -5) : formatDay(day);
+}
+
 /** The month of a day, such as "2027-01". */
 export function monthOf(day: Day): string {
   return day.slice(0, 7);

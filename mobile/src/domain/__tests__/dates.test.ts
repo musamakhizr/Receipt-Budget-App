@@ -1,4 +1,4 @@
-import { addDays, addMonths, daysBetween, formatDay, formatMonth, monthOf, toDay } from '../dates';
+import { addDays, addMonths, daysBetween, formatDay, formatMonth, monthOf, toDay, formatShortDay } from '../dates';
 
 test('uses the calendar of the phone', () => {
   expect(toDay(new Date(2027, 0, 4, 23, 59))).toBe('2027-01-04');
@@ -23,4 +23,9 @@ test('writes days and months for people', () => {
   expect(formatDay('2027-01-04')).toBe('4 Jan 2027');
   expect(monthOf('2027-01-04')).toBe('2027-01');
   expect(formatMonth('2027-01')).toBe('January 2027');
+});
+
+test('leaves out the year of today', () => {
+  expect(formatShortDay('2027-01-04', '2027-12-31')).toBe('4 Jan');
+  expect(formatShortDay('2026-12-31', '2027-01-01')).toBe('31 Dec 2026');
 });
